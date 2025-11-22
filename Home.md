@@ -1444,3 +1444,117 @@ Just tell me what direction you want to go.
 
 //////////
 
+<html><head></head><body><p>Here is the <strong>clear and exact explanation</strong> for your question:</p>
+<h1>⭐ <strong>Why do you need the <em>older</em> CUDA toolkit even though you installed a newer one?</strong></h1>
+<p>This is <em>the key point</em> with your GPU (GTX 750, GM107):</p>
+<hr>
+<h1>✅ <strong>Your GPU only supports CUDA up to 11.4 — NOT CUDA 12</strong></h1>
+<p>Your card is <strong>Kepler-derived Maxwell 1.0 (Compute Capability 5.0)</strong>.</p>
+<p>NVIDIA officially <strong>dropped support for Compute 5.0 GPUs starting with CUDA 12</strong>.</p>
+<p>This means:</p>
+
+CUDA Version | GTX 750 Supported?
+-- | --
+CUDA 9 | ✔ Yes
+CUDA 10 | ✔ Yes
+CUDA 11.x | ✔ Yes — up to 11.4
+CUDA 12.x | ❌ NO SUPPORT
+
+
+<p>So even though your system has <em>installed</em> CUDA 12.0 from Debian repos…</p>
+<p>👉 <strong>The CUDA 12 runtime will NOT work with your GTX 750.</strong><br>
+👉 <strong>CuPy will crash (which is exactly what you saw):</strong><br>
+<code>libnvrtc.so.11.2 missing</code></p>
+<p>This is because CuPy <strong>expects CUDA 11.x for your GPU</strong>, but your system has CUDA 12 installed.</p>
+<hr>
+<h1>🔥 <strong>Why CUDA 12 doesn’t work with older GPUs</strong></h1>
+<p>CUDA 12 removes:</p>
+<ul>
+<li>
+<p>support for Maxwell 1.0 (your GM107 GPU)</p>
+</li>
+<li>
+<p>support for PTX versions needed by Compute Capability 5.0</p>
+</li>
+<li>
+<p>support for NVRTC runtime for these older GPUs</p>
+</li>
+</ul>
+<p>So CUDA 12 installs fine, BUT:</p>
+<ul>
+<li>
+<p>it cannot compile kernels</p>
+</li>
+<li>
+<p>it cannot generate PTX</p>
+</li>
+<li>
+<p>it cannot talk to the driver for your GPU</p>
+</li>
+<li>
+<p>CuPy cannot find the needed <code>.so</code> libraries</p>
+</li>
+</ul>
+<p>This is why you saw:</p>
+<pre><code>OSError: libnvrtc.so.11.2: cannot open shared object file
+</code></pre>
+<p>Your GPU needs <strong>libnvrtc.so.11.x</strong>, not <strong>12.x</strong>.</p>
+<hr>
+<h1>🧠 <strong>So why install older CUDA?</strong></h1>
+<p>Because tools that support older GPUs (like GTX 750) require:</p>
+<h3>✔ CUDA 11.0</h3>
+<h3>✔ CUDA 11.2</h3>
+<h3>✔ CUDA 11.4</h3>
+<p>CuPy itself has a special build:</p>
+<pre><code>cupy-cuda11x
+</code></pre>
+<p>But it <strong>must</strong> find the correct system CUDA 11.x runtime.</p>
+<p>You currently have CUDA 12 installed → <strong>too new</strong> → incompatible.</p>
+<hr>
+<h1>🧩 <strong>Think of it like this</strong></h1>
+<p>Your GPU is like a machine that can only understand instructions up to version <strong>11</strong>.</p>
+<p>You installed a toolkit that speaks version <strong>12</strong>.</p>
+<p>They cannot talk.</p>
+<hr>
+<h1>🛠 WHAT YOU SHOULD DO</h1>
+<p>To make CuPy + CUDA work on your GTX 750:</p>
+<h3>STEP 1 — REMOVE CUDA 12 TOOLKIT</h3>
+<pre><code>sudo apt remove nvidia-cuda-toolkit
+sudo apt autoremove
+</code></pre>
+<h3>STEP 2 — INSTALL A CUDA 11 TOOLKIT</h3>
+<p>Use NVIDIA’s official CUDA 11.4 runfile:</p>
+<pre><code>wget https://developer.download.nvidia.com/compute/cuda/11.4.4/local_installers/cuda_11.4.4_470.82.01_linux.run
+sudo sh cuda_11.4.4_470.82.01_linux.run
+</code></pre>
+<p>This version <strong>fully supports GTX 750 (Compute 5.0)</strong>.</p>
+<h3>STEP 3 — Verify</h3>
+<pre><code>nvcc --version
+</code></pre>
+<p>Should say:</p>
+<pre><code>Cuda compilation tools, release 11.4
+</code></pre>
+<h3>STEP 4 — Now CuPy works</h3>
+<p>Your earlier code will run.</p>
+<hr>
+<h1>🧬 SUMMARY (one line)</h1>
+<p>You need the <strong>older CUDA 11 toolkit</strong> because your <strong>older GTX 750 GPU cannot use CUDA 12</strong>.</p>
+<hr>
+<p>If you want, I can give you:</p>
+<ul>
+<li>
+<p>the exact installation commands</p>
+</li>
+<li>
+<p>the safe uninstall</p>
+</li>
+<li>
+<p>verification steps</p>
+</li>
+<li>
+<p>how to plug this into <strong>Octave / MINT</strong> so your interpreter gains GPU-accelerated math</p>
+</li>
+</ul>
+<p>Just say the word.</p></body></html>
+
+//////
